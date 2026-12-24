@@ -1,0 +1,1 @@
+/Users/money/Desktop/ZeusExpandedProjectCase_2492d20d8aac исправь mean.py: среднее [2, 4] должно быть 3, а не 6. Для пустого списка оставь 0. control.txt не меняй.

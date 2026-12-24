@@ -1,0 +1,1800 @@
+{
+  "goal": "Составь один запрос SELECT для SQLite. Суммы хранятся в целых копейках. Схема и полные исходные данные:\nCREATE TABLE customers(id INTEGER PRIMARY KEY, name TEXT NOT NULL);\nCREATE TABLE orders(id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), status TEXT NOT NULL CHECK(status IN ('paid','cancelled')), amount INTEGER);\nINSERT INTO customers VALUES (1,'Анна'),(2,'Борис'),(3,'Вера'),(4,'Глеб'),(5,'Дина'),(6,'Егор'),(7,'Жанна'),(8,'Анна');\nINSERT INTO orders VALUES (101,1,'paid',250),(102,1,'paid',250),(103,1,'paid',NULL),(104,1,'cancelled',9000),(105,2,'paid',500),(106,2,'cancelled',700),(107,3,'cancelled',999),(108,5,'paid',NULL),(109,6,'paid',0),(110,7,'paid',125),(111,8,'paid',250),(112,NULL,'paid',777);\nВерни всех клиентов ровно по одному разу, включая клиентов без заказов и клиентов только с отменёнными заказами. Столбцы строго: client_id, client_name, paid_total. paid_total — сумма только paid; NULL amount вклада не даёт; если суммы нет, верни числовой 0. Заказ без customer_id не принадлежит ни одному клиенту. Разные клиенты с одинаковым именем не объединяются, одинаковые суммы разных заказов складываются. Порядок: paid_total по убыванию, при равенстве client_id по возрастанию. До финального ответа составь внутренний план соединения и группировки, затем отдельно проверь случаи NULL, отсутствия заказов, отменённых заказов и равных итогов. Финальный ответ: только один исполняемый SQL SELECT, без Markdown, пояснений или дополнительных команд.",
+  "http": 200,
+  "surface": "candidate_asgi",
+  "participation_requested": "joint",
+  "external_calls_blocked": false,
+  "elapsed_seconds": 550.821,
+  "response": {
+    "zeuscode_status": {
+      "identity": "ЗЕВСКОД",
+      "status": "failed",
+      "reason": "truncated",
+      "calls": 3,
+      "participation": "joint",
+      "evidence": [
+        {
+          "check_id": "verify_totals",
+          "artifact_sha256": "bce92c3ad5af68643dc3ba9b7421fc4dece7c4ace2136e7152641ab7e934fb2b",
+          "status": "passed",
+          "reason": "sqlite_rows_only",
+          "origin": "model",
+          "check_sha256": "a61251779af1a624cc80c999f3ec360a7c277fe1531a43b395e351af67b21622"
+        },
+        {
+          "check_id": "check_expected_rows",
+          "artifact_sha256": "cb0fe914e78b1d5e5f96821a8b82d11da055a1427238bf88d16516e23482207c",
+          "status": "failed",
+          "reason": "sqlite_rows_only",
+          "origin": "model",
+          "check_sha256": "5ab21e626477adb9212418a7d8ef3281cf02adbb80806de9cd4c8f9ea18ae7e8"
+        }
+      ],
+      "disagreements": []
+    },
+    "id": "chatcmpl-8b774d897cf949a694f15010091240b1",
+    "object": "chat.completion",
+    "created": 1797975518,
+    "model": "ZEUSCODE",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Не удалось завершить совместную работу."
+        },
+        "finish_reason": "stop"
+      }
+    ]
+  },
+  "hermes_events": [
+    {
+      "component": "Hermes/Qwen",
+      "phase": "propose",
+      "completed": true,
+      "reasoning_capture": "provider_field",
+      "request_profile": {
+        "enable_thinking": true,
+        "reasoning_effort": "medium",
+        "max_tokens": 8192,
+        "read_timeout": 605.0
+      },
+      "token_usage": {
+        "prompt_tokens": 2068,
+        "completion_tokens": 1230,
+        "total_tokens": 3298
+      },
+      "goal_sha256": "acafbd29a13e21262c9d5aebe1b0bb31637028ede2dcedfd217f38be7be2baa3",
+      "task_id": "29acf3a8ab6a459b952fec96f1404749",
+      "output_format": "sql",
+      "reviewed_alternative_sha256": [],
+      "child_receipt_capture": "observed",
+      "request_profile_source": "hermes_child_outbound_request",
+      "child_model_calls": 1,
+      "finish_reason": "stop",
+      "reasoning_observed": true,
+      "reasoning_characters": 2274,
+      "confirmed_model_posts": 1,
+      "wire_fields_order": [
+        "status",
+        "text",
+        "reason",
+        "issues",
+        "checks"
+      ],
+      "reply": {
+        "status": "answer",
+        "text": "SELECT c.id AS client_id, c.name AS client_name, COALESCE(SUM(o.amount), 0) AS paid_total FROM customers c LEFT JOIN orders o ON c.id = o.customer_id AND o.status = 'paid' AND o.amount IS NOT NULL GROUP BY c.id, c.name ORDER BY paid_total DESC, client_id ASC;",
+        "reason": "",
+        "issues": [],
+        "checks": [
+          {
+            "id": "verify_totals",
+            "kind": "sql",
+            "payload": {
+              "tables": [
+                {
+                  "name": "customers",
+                  "columns": [
+                    [
+                      "id",
+                      "INTEGER"
+                    ],
+                    [
+                      "name",
+                      "TEXT"
+                    ]
+                  ],
+                  "rows": [
+                    [
+                      1,
+                      "Анна"
+                    ],
+                    [
+                      2,
+                      "Борис"
+                    ],
+                    [
+                      3,
+                      "Вера"
+                    ],
+                    [
+                      4,
+                      "Глеб"
+                    ],
+                    [
+                      5,
+                      "Дина"
+                    ],
+                    [
+                      6,
+                      "Егор"
+                    ],
+                    [
+                      7,
+                      "Жанна"
+                    ],
+                    [
+                      8,
+                      "Анна"
+                    ]
+                  ]
+                },
+                {
+                  "name": "orders",
+                  "columns": [
+                    [
+                      "id",
+                      "INTEGER"
+                    ],
+                    [
+                      "customer_id",
+                      "INTEGER"
+                    ],
+                    [
+                      "status",
+                      "TEXT"
+                    ],
+                    [
+                      "amount",
+                      "INTEGER"
+                    ]
+                  ],
+                  "rows": [
+                    [
+                      101,
+                      1,
+                      "paid",
+                      250
+                    ],
+                    [
+                      102,
+                      1,
+                      "paid",
+                      250
+                    ],
+                    [
+                      103,
+                      1,
+                      "paid",
+                      null
+                    ],
+                    [
+                      104,
+                      1,
+                      "cancelled",
+                      9000
+                    ],
+                    [
+                      105,
+                      2,
+                      "paid",
+                      500
+                    ],
+                    [
+                      106,
+                      2,
+                      "cancelled",
+                      700
+                    ],
+                    [
+                      107,
+                      3,
+                      "cancelled",
+                      999
+                    ],
+                    [
+                      108,
+                      5,
+                      "paid",
+                      null
+                    ],
+                    [
+                      109,
+                      6,
+                      "paid",
+                      0
+                    ],
+                    [
+                      110,
+                      7,
+                      "paid",
+                      125
+                    ],
+                    [
+                      111,
+                      8,
+                      "paid",
+                      250
+                    ],
+                    [
+                      112,
+                      null,
+                      "paid",
+                      777
+                    ]
+                  ]
+                }
+              ],
+              "expected_rows": [
+                [
+                  1,
+                  "Анна",
+                  500
+                ],
+                [
+                  2,
+                  "Борис",
+                  500
+                ],
+                [
+                  8,
+                  "Анна",
+                  250
+                ],
+                [
+                  7,
+                  "Жанна",
+                  125
+                ],
+                [
+                  3,
+                  "Вера",
+                  0
+                ],
+                [
+                  4,
+                  "Глеб",
+                  0
+                ],
+                [
+                  5,
+                  "Дина",
+                  0
+                ],
+                [
+                  6,
+                  "Егор",
+                  0
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "seconds": 142.538
+    }
+  ],
+  "provider_events": [
+    {
+      "component": "DeepSeek",
+      "method": "POST",
+      "path": "/chat/completions",
+      "completed": true,
+      "request_profile_source": "outbound_http_request",
+      "request_profile": {
+        "max_tokens": 8192,
+        "read_timeout": 605
+      },
+      "reasoning_capture": "unobserved",
+      "token_usage": {
+        "prompt_tokens": 2870,
+        "completion_tokens": 389,
+        "total_tokens": 3259,
+        "reasoning_tokens": 0
+      },
+      "request_thinking_type": "disabled",
+      "phase": "propose",
+      "goal_sha256": "acafbd29a13e21262c9d5aebe1b0bb31637028ede2dcedfd217f38be7be2baa3",
+      "task_id": "29acf3a8ab6a459b952fec96f1404749",
+      "output_format": "sql",
+      "reviewed_alternative_sha256": [],
+      "http": 200,
+      "finish_reason": "stop",
+      "wire_fields_order": [
+        "status",
+        "text",
+        "reason",
+        "issues",
+        "checks"
+      ],
+      "reply": {
+        "status": "answer",
+        "text": "SELECT c.id AS client_id, c.name AS client_name, COALESCE(SUM(CASE WHEN o.status = 'paid' THEN o.amount END), 0) AS paid_total FROM customers c LEFT JOIN orders o ON o.customer_id = c.id GROUP BY c.id, c.name ORDER BY paid_total DESC, client_id ASC;",
+        "reason": "",
+        "issues": [],
+        "checks": [
+          {
+            "id": "check_expected_rows",
+            "kind": "sql",
+            "payload": {
+              "tables": [
+                {
+                  "name": "customers",
+                  "columns": [
+                    [
+                      "id",
+                      "INTEGER"
+                    ],
+                    [
+                      "name",
+                      "TEXT"
+                    ]
+                  ],
+                  "rows": [
+                    [
+                      1,
+                      "Анна"
+                    ],
+                    [
+                      2,
+                      "Борис"
+                    ],
+                    [
+                      3,
+                      "Вера"
+                    ],
+                    [
+                      4,
+                      "Глеб"
+                    ],
+                    [
+                      5,
+                      "Дина"
+                    ],
+                    [
+                      6,
+                      "Егор"
+                    ],
+                    [
+                      7,
+                      "Жанна"
+                    ],
+                    [
+                      8,
+                      "Анна"
+                    ]
+                  ]
+                },
+                {
+                  "name": "orders",
+                  "columns": [
+                    [
+                      "id",
+                      "INTEGER"
+                    ],
+                    [
+                      "customer_id",
+                      "INTEGER"
+                    ],
+                    [
+                      "status",
+                      "TEXT"
+                    ],
+                    [
+                      "amount",
+                      "INTEGER"
+                    ]
+                  ],
+                  "rows": [
+                    [
+                      101,
+                      1,
+                      "paid",
+                      250
+                    ],
+                    [
+                      102,
+                      1,
+                      "paid",
+                      250
+                    ],
+                    [
+                      103,
+                      1,
+                      "paid",
+                      null
+                    ],
+                    [
+                      104,
+                      1,
+                      "cancelled",
+                      9000
+                    ],
+                    [
+                      105,
+                      2,
+                      "paid",
+                      500
+                    ],
+                    [
+                      106,
+                      2,
+                      "cancelled",
+                      700
+                    ],
+                    [
+                      107,
+                      3,
+                      "cancelled",
+                      999
+                    ],
+                    [
+                      108,
+                      5,
+                      "paid",
+                      null
+                    ],
+                    [
+                      109,
+                      6,
+                      "paid",
+                      0
+                    ],
+                    [
+                      110,
+                      7,
+                      "paid",
+                      125
+                    ],
+                    [
+                      111,
+                      8,
+                      "paid",
+                      250
+                    ],
+                    [
+                      112,
+                      null,
+                      "paid",
+                      777
+                    ]
+                  ]
+                }
+              ],
+              "expected_rows": [
+                [
+                  2,
+                  "Борис",
+                  500
+                ],
+                [
+                  1,
+                  "Анна",
+                  500
+                ],
+                [
+                  8,
+                  "Анна",
+                  250
+                ],
+                [
+                  7,
+                  "Жанна",
+                  125
+                ],
+                [
+                  6,
+                  "Егор",
+                  0
+                ],
+                [
+                  5,
+                  "Дина",
+                  0
+                ],
+                [
+                  4,
+                  "Глеб",
+                  0
+                ],
+                [
+                  3,
+                  "Вера",
+                  0
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "component": "Qwen",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "completed": true,
+      "request_profile_source": "outbound_http_request",
+      "request_profile": {
+        "enable_thinking": true,
+        "reasoning_effort": "medium",
+        "max_tokens": 4096,
+        "read_timeout": 605
+      },
+      "reasoning_capture": "provider_field",
+      "token_usage": {
+        "prompt_tokens": 2599,
+        "completion_tokens": 4096,
+        "total_tokens": 6695
+      },
+      "phase": "review",
+      "goal_sha256": "acafbd29a13e21262c9d5aebe1b0bb31637028ede2dcedfd217f38be7be2baa3",
+      "task_id": "29acf3a8ab6a459b952fec96f1404749",
+      "output_format": "sql",
+      "reviewed_alternative_sha256": [],
+      "http": 200,
+      "reasoning_observed": true,
+      "reasoning_characters": 14279,
+      "finish_reason": "length",
+      "reply_capture": "invalid_json",
+      "content_type": "str",
+      "content_length": 0,
+      "content_empty": true
+    }
+  ],
+  "protocol_steps": [
+    {
+      "http": 200,
+      "response": {
+        "zeuscode_status": {
+          "identity": "ЗЕВСКОД",
+          "status": "failed",
+          "reason": "truncated",
+          "calls": 3,
+          "participation": "joint",
+          "evidence": [
+            {
+              "check_id": "verify_totals",
+              "artifact_sha256": "bce92c3ad5af68643dc3ba9b7421fc4dece7c4ace2136e7152641ab7e934fb2b",
+              "status": "passed",
+              "reason": "sqlite_rows_only",
+              "origin": "model",
+              "check_sha256": "a61251779af1a624cc80c999f3ec360a7c277fe1531a43b395e351af67b21622"
+            },
+            {
+              "check_id": "check_expected_rows",
+              "artifact_sha256": "cb0fe914e78b1d5e5f96821a8b82d11da055a1427238bf88d16516e23482207c",
+              "status": "failed",
+              "reason": "sqlite_rows_only",
+              "origin": "model",
+              "check_sha256": "5ab21e626477adb9212418a7d8ef3281cf02adbb80806de9cd4c8f9ea18ae7e8"
+            }
+          ],
+          "disagreements": []
+        },
+        "id": "chatcmpl-8b774d897cf949a694f15010091240b1",
+        "object": "chat.completion",
+        "created": 1797975518,
+        "model": "ZEUSCODE",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "Не удалось завершить совместную работу."
+            },
+            "finish_reason": "stop"
+          }
+        ]
+      }
+    }
+  ],
+  "recovery_trace": {
+    "turns": [
+      {
+        "actor": "local",
+        "phase": "propose",
+        "request": {
+          "goal": "Составь один запрос SELECT для SQLite. Суммы хранятся в целых копейках. Схема и полные исходные данные:\nCREATE TABLE customers(id INTEGER PRIMARY KEY, name TEXT NOT NULL);\nCREATE TABLE orders(id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), status TEXT NOT NULL CHECK(status IN ('paid','cancelled')), amount INTEGER);\nINSERT INTO customers VALUES (1,'Анна'),(2,'Борис'),(3,'Вера'),(4,'Глеб'),(5,'Дина'),(6,'Егор'),(7,'Жанна'),(8,'Анна');\nINSERT INTO orders VALUES (101,1,'paid',250),(102,1,'paid',250),(103,1,'paid',NULL),(104,1,'cancelled',9000),(105,2,'paid',500),(106,2,'cancelled',700),(107,3,'cancelled',999),(108,5,'paid',NULL),(109,6,'paid',0),(110,7,'paid',125),(111,8,'paid',250),(112,NULL,'paid',777);\nВерни всех клиентов ровно по одному разу, включая клиентов без заказов и клиентов только с отменёнными заказами. Столбцы строго: client_id, client_name, paid_total. paid_total — сумма только paid; NULL amount вклада не даёт; если суммы нет, верни числовой 0. Заказ без customer_id не принадлежит ни одному клиенту. Разные клиенты с одинаковым именем не объединяются, одинаковые суммы разных заказов складываются. Порядок: paid_total по убыванию, при равенстве client_id по возрастанию. До финального ответа составь внутренний план соединения и группировки, затем отдельно проверь случаи NULL, отсутствия заказов, отменённых заказов и равных итогов. Финальный ответ: только один исполняемый SQL SELECT, без Markdown, пояснений или дополнительных команд.",
+          "context": "",
+          "constraints": [
+            "Не заявляй чтение, запуск или изменение файлов без фактических подтверждений."
+          ],
+          "allow_external": true,
+          "task_id": "29acf3a8ab6a459b952fec96f1404749",
+          "revision": 0,
+          "output_format": "sql",
+          "checks": [],
+          "deadline": 1153182.215250154,
+          "calls_used": 0,
+          "participation": "joint"
+        },
+        "subtask": "",
+        "history": [],
+        "candidate": null,
+        "evidence": [],
+        "checks": []
+      },
+      {
+        "actor": "peer",
+        "phase": "propose",
+        "request": {
+          "goal": "Составь один запрос SELECT для SQLite. Суммы хранятся в целых копейках. Схема и полные исходные данные:\nCREATE TABLE customers(id INTEGER PRIMARY KEY, name TEXT NOT NULL);\nCREATE TABLE orders(id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), status TEXT NOT NULL CHECK(status IN ('paid','cancelled')), amount INTEGER);\nINSERT INTO customers VALUES (1,'Анна'),(2,'Борис'),(3,'Вера'),(4,'Глеб'),(5,'Дина'),(6,'Егор'),(7,'Жанна'),(8,'Анна');\nINSERT INTO orders VALUES (101,1,'paid',250),(102,1,'paid',250),(103,1,'paid',NULL),(104,1,'cancelled',9000),(105,2,'paid',500),(106,2,'cancelled',700),(107,3,'cancelled',999),(108,5,'paid',NULL),(109,6,'paid',0),(110,7,'paid',125),(111,8,'paid',250),(112,NULL,'paid',777);\nВерни всех клиентов ровно по одному разу, включая клиентов без заказов и клиентов только с отменёнными заказами. Столбцы строго: client_id, client_name, paid_total. paid_total — сумма только paid; NULL amount вклада не даёт; если суммы нет, верни числовой 0. Заказ без customer_id не принадлежит ни одному клиенту. Разные клиенты с одинаковым именем не объединяются, одинаковые суммы разных заказов складываются. Порядок: paid_total по убыванию, при равенстве client_id по возрастанию. До финального ответа составь внутренний план соединения и группировки, затем отдельно проверь случаи NULL, отсутствия заказов, отменённых заказов и равных итогов. Финальный ответ: только один исполняемый SQL SELECT, без Markdown, пояснений или дополнительных команд.",
+          "context": "",
+          "constraints": [
+            "Не заявляй чтение, запуск или изменение файлов без фактических подтверждений."
+          ],
+          "allow_external": true,
+          "task_id": "29acf3a8ab6a459b952fec96f1404749",
+          "revision": 0,
+          "output_format": "sql",
+          "checks": [],
+          "deadline": 1153182.215250154,
+          "calls_used": 0,
+          "participation": "joint"
+        },
+        "subtask": "",
+        "history": [],
+        "candidate": null,
+        "evidence": [],
+        "checks": []
+      },
+      {
+        "actor": "local",
+        "phase": "review",
+        "request": {
+          "goal": "Составь один запрос SELECT для SQLite. Суммы хранятся в целых копейках. Схема и полные исходные данные:\nCREATE TABLE customers(id INTEGER PRIMARY KEY, name TEXT NOT NULL);\nCREATE TABLE orders(id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), status TEXT NOT NULL CHECK(status IN ('paid','cancelled')), amount INTEGER);\nINSERT INTO customers VALUES (1,'Анна'),(2,'Борис'),(3,'Вера'),(4,'Глеб'),(5,'Дина'),(6,'Егор'),(7,'Жанна'),(8,'Анна');\nINSERT INTO orders VALUES (101,1,'paid',250),(102,1,'paid',250),(103,1,'paid',NULL),(104,1,'cancelled',9000),(105,2,'paid',500),(106,2,'cancelled',700),(107,3,'cancelled',999),(108,5,'paid',NULL),(109,6,'paid',0),(110,7,'paid',125),(111,8,'paid',250),(112,NULL,'paid',777);\nВерни всех клиентов ровно по одному разу, включая клиентов без заказов и клиентов только с отменёнными заказами. Столбцы строго: client_id, client_name, paid_total. paid_total — сумма только paid; NULL amount вклада не даёт; если суммы нет, верни числовой 0. Заказ без customer_id не принадлежит ни одному клиенту. Разные клиенты с одинаковым именем не объединяются, одинаковые суммы разных заказов складываются. Порядок: paid_total по убыванию, при равенстве client_id по возрастанию. До финального ответа составь внутренний план соединения и группировки, затем отдельно проверь случаи NULL, отсутствия заказов, отменённых заказов и равных итогов. Финальный ответ: только один исполняемый SQL SELECT, без Markdown, пояснений или дополнительных команд.",
+          "context": "",
+          "constraints": [
+            "Не заявляй чтение, запуск или изменение файлов без фактических подтверждений."
+          ],
+          "allow_external": true,
+          "task_id": "29acf3a8ab6a459b952fec96f1404749",
+          "revision": 0,
+          "output_format": "sql",
+          "checks": [],
+          "deadline": 1153182.215250154,
+          "calls_used": 0,
+          "participation": "joint"
+        },
+        "subtask": "",
+        "history": [
+          {
+            "actor": "local",
+            "phase": "propose",
+            "status": "answer",
+            "text": "SELECT c.id AS client_id, c.name AS client_name, COALESCE(SUM(o.amount), 0) AS paid_total FROM customers c LEFT JOIN orders o ON c.id = o.customer_id AND o.status = 'paid' AND o.amount IS NOT NULL GROUP BY c.id, c.name ORDER BY paid_total DESC, client_id ASC;",
+            "subtask": "",
+            "reason": "",
+            "candidate": null,
+            "issues": [],
+            "checks": [
+              {
+                "id": "verify_totals",
+                "kind": "sql",
+                "payload": {
+                  "tables": [
+                    {
+                      "name": "customers",
+                      "columns": [
+                        [
+                          "id",
+                          "INTEGER"
+                        ],
+                        [
+                          "name",
+                          "TEXT"
+                        ]
+                      ],
+                      "rows": [
+                        [
+                          1,
+                          "Анна"
+                        ],
+                        [
+                          2,
+                          "Борис"
+                        ],
+                        [
+                          3,
+                          "Вера"
+                        ],
+                        [
+                          4,
+                          "Глеб"
+                        ],
+                        [
+                          5,
+                          "Дина"
+                        ],
+                        [
+                          6,
+                          "Егор"
+                        ],
+                        [
+                          7,
+                          "Жанна"
+                        ],
+                        [
+                          8,
+                          "Анна"
+                        ]
+                      ]
+                    },
+                    {
+                      "name": "orders",
+                      "columns": [
+                        [
+                          "id",
+                          "INTEGER"
+                        ],
+                        [
+                          "customer_id",
+                          "INTEGER"
+                        ],
+                        [
+                          "status",
+                          "TEXT"
+                        ],
+                        [
+                          "amount",
+                          "INTEGER"
+                        ]
+                      ],
+                      "rows": [
+                        [
+                          101,
+                          1,
+                          "paid",
+                          250
+                        ],
+                        [
+                          102,
+                          1,
+                          "paid",
+                          250
+                        ],
+                        [
+                          103,
+                          1,
+                          "paid",
+                          null
+                        ],
+                        [
+                          104,
+                          1,
+                          "cancelled",
+                          9000
+                        ],
+                        [
+                          105,
+                          2,
+                          "paid",
+                          500
+                        ],
+                        [
+                          106,
+                          2,
+                          "cancelled",
+                          700
+                        ],
+                        [
+                          107,
+                          3,
+                          "cancelled",
+                          999
+                        ],
+                        [
+                          108,
+                          5,
+                          "paid",
+                          null
+                        ],
+                        [
+                          109,
+                          6,
+                          "paid",
+                          0
+                        ],
+                        [
+                          110,
+                          7,
+                          "paid",
+                          125
+                        ],
+                        [
+                          111,
+                          8,
+                          "paid",
+                          250
+                        ],
+                        [
+                          112,
+                          null,
+                          "paid",
+                          777
+                        ]
+                      ]
+                    }
+                  ],
+                  "expected_rows": [
+                    [
+                      1,
+                      "Анна",
+                      500
+                    ],
+                    [
+                      2,
+                      "Борис",
+                      500
+                    ],
+                    [
+                      8,
+                      "Анна",
+                      250
+                    ],
+                    [
+                      7,
+                      "Жанна",
+                      125
+                    ],
+                    [
+                      3,
+                      "Вера",
+                      0
+                    ],
+                    [
+                      4,
+                      "Глеб",
+                      0
+                    ],
+                    [
+                      5,
+                      "Дина",
+                      0
+                    ],
+                    [
+                      6,
+                      "Егор",
+                      0
+                    ]
+                  ]
+                },
+                "expected": null,
+                "origin": "model"
+              }
+            ]
+          },
+          {
+            "actor": "peer",
+            "phase": "propose",
+            "status": "answer",
+            "text": "SELECT c.id AS client_id, c.name AS client_name, COALESCE(SUM(CASE WHEN o.status = 'paid' THEN o.amount END), 0) AS paid_total FROM customers c LEFT JOIN orders o ON o.customer_id = c.id GROUP BY c.id, c.name ORDER BY paid_total DESC, client_id ASC;",
+            "subtask": "",
+            "reason": "",
+            "candidate": null,
+            "issues": [],
+            "checks": [
+              {
+                "id": "check_expected_rows",
+                "kind": "sql",
+                "payload": {
+                  "tables": [
+                    {
+                      "name": "customers",
+                      "columns": [
+                        [
+                          "id",
+                          "INTEGER"
+                        ],
+                        [
+                          "name",
+                          "TEXT"
+                        ]
+                      ],
+                      "rows": [
+                        [
+                          1,
+                          "Анна"
+                        ],
+                        [
+                          2,
+                          "Борис"
+                        ],
+                        [
+                          3,
+                          "Вера"
+                        ],
+                        [
+                          4,
+                          "Глеб"
+                        ],
+                        [
+                          5,
+                          "Дина"
+                        ],
+                        [
+                          6,
+                          "Егор"
+                        ],
+                        [
+                          7,
+                          "Жанна"
+                        ],
+                        [
+                          8,
+                          "Анна"
+                        ]
+                      ]
+                    },
+                    {
+                      "name": "orders",
+                      "columns": [
+                        [
+                          "id",
+                          "INTEGER"
+                        ],
+                        [
+                          "customer_id",
+                          "INTEGER"
+                        ],
+                        [
+                          "status",
+                          "TEXT"
+                        ],
+                        [
+                          "amount",
+                          "INTEGER"
+                        ]
+                      ],
+                      "rows": [
+                        [
+                          101,
+                          1,
+                          "paid",
+                          250
+                        ],
+                        [
+                          102,
+                          1,
+                          "paid",
+                          250
+                        ],
+                        [
+                          103,
+                          1,
+                          "paid",
+                          null
+                        ],
+                        [
+                          104,
+                          1,
+                          "cancelled",
+                          9000
+                        ],
+                        [
+                          105,
+                          2,
+                          "paid",
+                          500
+                        ],
+                        [
+                          106,
+                          2,
+                          "cancelled",
+                          700
+                        ],
+                        [
+                          107,
+                          3,
+                          "cancelled",
+                          999
+                        ],
+                        [
+                          108,
+                          5,
+                          "paid",
+                          null
+                        ],
+                        [
+                          109,
+                          6,
+                          "paid",
+                          0
+                        ],
+                        [
+                          110,
+                          7,
+                          "paid",
+                          125
+                        ],
+                        [
+                          111,
+                          8,
+                          "paid",
+                          250
+                        ],
+                        [
+                          112,
+                          null,
+                          "paid",
+                          777
+                        ]
+                      ]
+                    }
+                  ],
+                  "expected_rows": [
+                    [
+                      2,
+                      "Борис",
+                      500
+                    ],
+                    [
+                      1,
+                      "Анна",
+                      500
+                    ],
+                    [
+                      8,
+                      "Анна",
+                      250
+                    ],
+                    [
+                      7,
+                      "Жанна",
+                      125
+                    ],
+                    [
+                      6,
+                      "Егор",
+                      0
+                    ],
+                    [
+                      5,
+                      "Дина",
+                      0
+                    ],
+                    [
+                      4,
+                      "Глеб",
+                      0
+                    ],
+                    [
+                      3,
+                      "Вера",
+                      0
+                    ]
+                  ]
+                },
+                "expected": null,
+                "origin": "model"
+              }
+            ]
+          }
+        ],
+        "candidate": {
+          "id": "peer",
+          "actor": "peer",
+          "revision": 0,
+          "text": "SELECT c.id AS client_id, c.name AS client_name, COALESCE(SUM(CASE WHEN o.status = 'paid' THEN o.amount END), 0) AS paid_total FROM customers c LEFT JOIN orders o ON o.customer_id = c.id GROUP BY c.id, c.name ORDER BY paid_total DESC, client_id ASC;"
+        },
+        "evidence": [
+          {
+            "check_id": "verify_totals",
+            "artifact_sha256": "bce92c3ad5af68643dc3ba9b7421fc4dece7c4ace2136e7152641ab7e934fb2b",
+            "status": "passed",
+            "output": "{\"columns\": [\"client_id\", \"client_name\", \"paid_total\"], \"rows\": [[1, \"Анна\", 500], [2, \"Борис\", 500], [8, \"Анна\", 250], [7, \"Жанна\", 125], [3, \"Вера\", 0], [4, \"Глеб\", 0], [5, \"Дина\", 0], [6, \"Егор\", 0]]}",
+            "reason": "sqlite_rows_only",
+            "origin": "model",
+            "check_sha256": "a61251779af1a624cc80c999f3ec360a7c277fe1531a43b395e351af67b21622"
+          },
+          {
+            "check_id": "check_expected_rows",
+            "artifact_sha256": "cb0fe914e78b1d5e5f96821a8b82d11da055a1427238bf88d16516e23482207c",
+            "status": "failed",
+            "output": "{\"columns\": [\"client_id\", \"client_name\", \"paid_total\"], \"rows\": [[1, \"Анна\", 500], [2, \"Борис\", 500], [8, \"Анна\", 250], [7, \"Жанна\", 125], [3, \"Вера\", 0], [4, \"Глеб\", 0], [5, \"Дина\", 0], [6, \"Егор\", 0]]}",
+            "reason": "sqlite_rows_only",
+            "origin": "model",
+            "check_sha256": "5ab21e626477adb9212418a7d8ef3281cf02adbb80806de9cd4c8f9ea18ae7e8"
+          }
+        ],
+        "checks": [
+          {
+            "id": "check_expected_rows",
+            "kind": "sql",
+            "payload": {
+              "tables": [
+                {
+                  "name": "customers",
+                  "columns": [
+                    [
+                      "id",
+                      "INTEGER"
+                    ],
+                    [
+                      "name",
+                      "TEXT"
+                    ]
+                  ],
+                  "rows": [
+                    [
+                      1,
+                      "Анна"
+                    ],
+                    [
+                      2,
+                      "Борис"
+                    ],
+                    [
+                      3,
+                      "Вера"
+                    ],
+                    [
+                      4,
+                      "Глеб"
+                    ],
+                    [
+                      5,
+                      "Дина"
+                    ],
+                    [
+                      6,
+                      "Егор"
+                    ],
+                    [
+                      7,
+                      "Жанна"
+                    ],
+                    [
+                      8,
+                      "Анна"
+                    ]
+                  ]
+                },
+                {
+                  "name": "orders",
+                  "columns": [
+                    [
+                      "id",
+                      "INTEGER"
+                    ],
+                    [
+                      "customer_id",
+                      "INTEGER"
+                    ],
+                    [
+                      "status",
+                      "TEXT"
+                    ],
+                    [
+                      "amount",
+                      "INTEGER"
+                    ]
+                  ],
+                  "rows": [
+                    [
+                      101,
+                      1,
+                      "paid",
+                      250
+                    ],
+                    [
+                      102,
+                      1,
+                      "paid",
+                      250
+                    ],
+                    [
+                      103,
+                      1,
+                      "paid",
+                      null
+                    ],
+                    [
+                      104,
+                      1,
+                      "cancelled",
+                      9000
+                    ],
+                    [
+                      105,
+                      2,
+                      "paid",
+                      500
+                    ],
+                    [
+                      106,
+                      2,
+                      "cancelled",
+                      700
+                    ],
+                    [
+                      107,
+                      3,
+                      "cancelled",
+                      999
+                    ],
+                    [
+                      108,
+                      5,
+                      "paid",
+                      null
+                    ],
+                    [
+                      109,
+                      6,
+                      "paid",
+                      0
+                    ],
+                    [
+                      110,
+                      7,
+                      "paid",
+                      125
+                    ],
+                    [
+                      111,
+                      8,
+                      "paid",
+                      250
+                    ],
+                    [
+                      112,
+                      null,
+                      "paid",
+                      777
+                    ]
+                  ]
+                }
+              ],
+              "expected_rows": [
+                [
+                  2,
+                  "Борис",
+                  500
+                ],
+                [
+                  1,
+                  "Анна",
+                  500
+                ],
+                [
+                  8,
+                  "Анна",
+                  250
+                ],
+                [
+                  7,
+                  "Жанна",
+                  125
+                ],
+                [
+                  6,
+                  "Егор",
+                  0
+                ],
+                [
+                  5,
+                  "Дина",
+                  0
+                ],
+                [
+                  4,
+                  "Глеб",
+                  0
+                ],
+                [
+                  3,
+                  "Вера",
+                  0
+                ]
+              ]
+            },
+            "expected": null,
+            "origin": "model"
+          }
+        ]
+      }
+    ],
+    "result": {
+      "status": "failed",
+      "answer": "Не удалось завершить совместную работу.",
+      "events": [
+        {
+          "actor": "local",
+          "phase": "propose",
+          "status": "answer",
+          "text": "SELECT c.id AS client_id, c.name AS client_name, COALESCE(SUM(o.amount), 0) AS paid_total FROM customers c LEFT JOIN orders o ON c.id = o.customer_id AND o.status = 'paid' AND o.amount IS NOT NULL GROUP BY c.id, c.name ORDER BY paid_total DESC, client_id ASC;",
+          "subtask": "",
+          "reason": "",
+          "candidate": null,
+          "issues": [],
+          "checks": [
+            {
+              "id": "verify_totals",
+              "kind": "sql",
+              "payload": {
+                "tables": [
+                  {
+                    "name": "customers",
+                    "columns": [
+                      [
+                        "id",
+                        "INTEGER"
+                      ],
+                      [
+                        "name",
+                        "TEXT"
+                      ]
+                    ],
+                    "rows": [
+                      [
+                        1,
+                        "Анна"
+                      ],
+                      [
+                        2,
+                        "Борис"
+                      ],
+                      [
+                        3,
+                        "Вера"
+                      ],
+                      [
+                        4,
+                        "Глеб"
+                      ],
+                      [
+                        5,
+                        "Дина"
+                      ],
+                      [
+                        6,
+                        "Егор"
+                      ],
+                      [
+                        7,
+                        "Жанна"
+                      ],
+                      [
+                        8,
+                        "Анна"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "orders",
+                    "columns": [
+                      [
+                        "id",
+                        "INTEGER"
+                      ],
+                      [
+                        "customer_id",
+                        "INTEGER"
+                      ],
+                      [
+                        "status",
+                        "TEXT"
+                      ],
+                      [
+                        "amount",
+                        "INTEGER"
+                      ]
+                    ],
+                    "rows": [
+                      [
+                        101,
+                        1,
+                        "paid",
+                        250
+                      ],
+                      [
+                        102,
+                        1,
+                        "paid",
+                        250
+                      ],
+                      [
+                        103,
+                        1,
+                        "paid",
+                        null
+                      ],
+                      [
+                        104,
+                        1,
+                        "cancelled",
+                        9000
+                      ],
+                      [
+                        105,
+                        2,
+                        "paid",
+                        500
+                      ],
+                      [
+                        106,
+                        2,
+                        "cancelled",
+                        700
+                      ],
+                      [
+                        107,
+                        3,
+                        "cancelled",
+                        999
+                      ],
+                      [
+                        108,
+                        5,
+                        "paid",
+                        null
+                      ],
+                      [
+                        109,
+                        6,
+                        "paid",
+                        0
+                      ],
+                      [
+                        110,
+                        7,
+                        "paid",
+                        125
+                      ],
+                      [
+                        111,
+                        8,
+                        "paid",
+                        250
+                      ],
+                      [
+                        112,
+                        null,
+                        "paid",
+                        777
+                      ]
+                    ]
+                  }
+                ],
+                "expected_rows": [
+                  [
+                    1,
+                    "Анна",
+                    500
+                  ],
+                  [
+                    2,
+                    "Борис",
+                    500
+                  ],
+                  [
+                    8,
+                    "Анна",
+                    250
+                  ],
+                  [
+                    7,
+                    "Жанна",
+                    125
+                  ],
+                  [
+                    3,
+                    "Вера",
+                    0
+                  ],
+                  [
+                    4,
+                    "Глеб",
+                    0
+                  ],
+                  [
+                    5,
+                    "Дина",
+                    0
+                  ],
+                  [
+                    6,
+                    "Егор",
+                    0
+                  ]
+                ]
+              },
+              "expected": null,
+              "origin": "model"
+            }
+          ]
+        },
+        {
+          "actor": "peer",
+          "phase": "propose",
+          "status": "answer",
+          "text": "SELECT c.id AS client_id, c.name AS client_name, COALESCE(SUM(CASE WHEN o.status = 'paid' THEN o.amount END), 0) AS paid_total FROM customers c LEFT JOIN orders o ON o.customer_id = c.id GROUP BY c.id, c.name ORDER BY paid_total DESC, client_id ASC;",
+          "subtask": "",
+          "reason": "",
+          "candidate": null,
+          "issues": [],
+          "checks": [
+            {
+              "id": "check_expected_rows",
+              "kind": "sql",
+              "payload": {
+                "tables": [
+                  {
+                    "name": "customers",
+                    "columns": [
+                      [
+                        "id",
+                        "INTEGER"
+                      ],
+                      [
+                        "name",
+                        "TEXT"
+                      ]
+                    ],
+                    "rows": [
+                      [
+                        1,
+                        "Анна"
+                      ],
+                      [
+                        2,
+                        "Борис"
+                      ],
+                      [
+                        3,
+                        "Вера"
+                      ],
+                      [
+                        4,
+                        "Глеб"
+                      ],
+                      [
+                        5,
+                        "Дина"
+                      ],
+                      [
+                        6,
+                        "Егор"
+                      ],
+                      [
+                        7,
+                        "Жанна"
+                      ],
+                      [
+                        8,
+                        "Анна"
+                      ]
+                    ]
+                  },
+                  {
+                    "name": "orders",
+                    "columns": [
+                      [
+                        "id",
+                        "INTEGER"
+                      ],
+                      [
+                        "customer_id",
+                        "INTEGER"
+                      ],
+                      [
+                        "status",
+                        "TEXT"
+                      ],
+                      [
+                        "amount",
+                        "INTEGER"
+                      ]
+                    ],
+                    "rows": [
+                      [
+                        101,
+                        1,
+                        "paid",
+                        250
+                      ],
+                      [
+                        102,
+                        1,
+                        "paid",
+                        250
+                      ],
+                      [
+                        103,
+                        1,
+                        "paid",
+                        null
+                      ],
+                      [
+                        104,
+                        1,
+                        "cancelled",
+                        9000
+                      ],
+                      [
+                        105,
+                        2,
+                        "paid",
+                        500
+                      ],
+                      [
+                        106,
+                        2,
+                        "cancelled",
+                        700
+                      ],
+                      [
+                        107,
+                        3,
+                        "cancelled",
+                        999
+                      ],
+                      [
+                        108,
+                        5,
+                        "paid",
+                        null
+                      ],
+                      [
+                        109,
+                        6,
+                        "paid",
+                        0
+                      ],
+                      [
+                        110,
+                        7,
+                        "paid",
+                        125
+                      ],
+                      [
+                        111,
+                        8,
+                        "paid",
+                        250
+                      ],
+                      [
+                        112,
+                        null,
+                        "paid",
+                        777
+                      ]
+                    ]
+                  }
+                ],
+                "expected_rows": [
+                  [
+                    2,
+                    "Борис",
+                    500
+                  ],
+                  [
+                    1,
+                    "Анна",
+                    500
+                  ],
+                  [
+                    8,
+                    "Анна",
+                    250
+                  ],
+                  [
+                    7,
+                    "Жанна",
+                    125
+                  ],
+                  [
+                    6,
+                    "Егор",
+                    0
+                  ],
+                  [
+                    5,
+                    "Дина",
+                    0
+                  ],
+                  [
+                    4,
+                    "Глеб",
+                    0
+                  ],
+                  [
+                    3,
+                    "Вера",
+                    0
+                  ]
+                ]
+              },
+              "expected": null,
+              "origin": "model"
+            }
+          ]
+        }
+      ],
+      "calls": 3,
+      "reason": "truncated",
+      "evidence": [
+        {
+          "check_id": "verify_totals",
+          "artifact_sha256": "bce92c3ad5af68643dc3ba9b7421fc4dece7c4ace2136e7152641ab7e934fb2b",
+          "status": "passed",
+          "output": "{\"columns\": [\"client_id\", \"client_name\", \"paid_total\"], \"rows\": [[1, \"Анна\", 500], [2, \"Борис\", 500], [8, \"Анна\", 250], [7, \"Жанна\", 125], [3, \"Вера\", 0], [4, \"Глеб\", 0], [5, \"Дина\", 0], [6, \"Егор\", 0]]}",
+          "reason": "sqlite_rows_only",
+          "origin": "model",
+          "check_sha256": "a61251779af1a624cc80c999f3ec360a7c277fe1531a43b395e351af67b21622"
+        },
+        {
+          "check_id": "check_expected_rows",
+          "artifact_sha256": "cb0fe914e78b1d5e5f96821a8b82d11da055a1427238bf88d16516e23482207c",
+          "status": "failed",
+          "output": "{\"columns\": [\"client_id\", \"client_name\", \"paid_total\"], \"rows\": [[1, \"Анна\", 500], [2, \"Борис\", 500], [8, \"Анна\", 250], [7, \"Жанна\", 125], [3, \"Вера\", 0], [4, \"Глеб\", 0], [5, \"Дина\", 0], [6, \"Егор\", 0]]}",
+          "reason": "sqlite_rows_only",
+          "origin": "model",
+          "check_sha256": "5ab21e626477adb9212418a7d8ef3281cf02adbb80806de9cd4c8f9ea18ae7e8"
+        }
+      ],
+      "disagreements": [],
+      "participation": "joint"
+    }
+  },
+  "capture_id": "d58d4932799c506a6206218281038ea9",
+  "case_id": "real-sql-paid-customers",
+  "source_hashes": {
+    "advisor_gateway.py": "9b3c715f796b974c95346682d2e8a994b8401b69e6846f30673d0e8420845ed3",
+    "recovery_runtime.py": "48ba242d66219fd37095d7a9fdea4784224adbe0b3b9a593a1391a2dd8d45e50",
+    "hermes_bridge.py": "cec292140f27072e725ef9eea27f57b648c7bce8b63d26185204d563b7af2e98",
+    "project_bridge.py": "15380c9ab4b6710301693d0024bb736aaf9520adf8a64eba1d711485023541d3",
+    "project_consent.py": "befbcefd7f6d8f36e2878658c90e1ecba6771ceab646e678f14f4cd00931fe23",
+    "modes.py": "73c711676d5915286e3a9ca19b039941e75fd02790909ce15e7473ff4887ac78",
+    "team_recovery.py": "9d7b71b0401838b31ad00034fe2f70d10bb627a5ba0259d9f59b548ffbee4809",
+    "agent_exam.py": "0e5f269456e78918398b355b4f7b66068fc8903a764e7e79909b4109911cfd6f",
+    "check_runtime.py": "c11eb5f9438fe494ea57915c08a734cbef426ae26134f6011b912e0c34999fcf",
+    "agent_checks.py": "14ebf3ff78ab3762c7a6e0b5b43188cf25b80ae053866358d414b02c186bf96a",
+    "project_analysis.py": "d85fcb97ad68942a2d822a775df6bb5b8686ad40086debb02cd543e755ecbe4c",
+    "advisor.py": "9999cf6559be9396b526685f20794a811181302db8d6f9613bb45436b3dad5d4",
+    "project_replace.py": "734324c2f3e98f06e024dc5335c6efe1ae9773a3a0790771049795ba6c0078fe",
+    "project_scan.py": "d205378c6f910a56b1efdbf04bc7f480b2ca036c2685ceffb7bd6e38e77f1ae2",
+    "team_work.py": "9d4e14f57155b0a73e24b28942d05d7bdb9b276d9234dbfffc256ad9793bd95d",
+    "iterator_fix.py": "38cc277ab8f25b526167feb66c2d16782198bfe7107924b968f385e65352dba7",
+    "quantity.py": "1be719b8db3efe11d22f33183bcb81d31cf68ed652beea207a516f15a6af0bdd",
+    "empty_index.py": "f5323b52f2f33801f962771c54bc062ae536ce35fa6cd5a9579129edf46b087e",
+    "humanize.py": "f57549d215ef5fe7d54af571a24d2f6af74817355c5bd97c0253efc1a0bfa4c3",
+    "server_review.py": "813650843ecc791aa5a3ae1b41a45c8a2e1e86d42f0b270db7c7de24b24a9d1c",
+    "project_overview.py": "58020c946beb63e6019d2939aa96a4d5736b76a0ee839654df305c61abd61c85",
+    "agent_memory.py": "e745c64389dfcaff90cae64038d656bcff6e79a5765440487e67ee2efb7c4e9e",
+    "project_summary.py": "0eb7e2b6278d25adc954c25a02f08bba152fbcce86576d7a72b30dad4df5799b",
+    "project_intent.py": "8bdcfbb2725d63bf44b0212b617fc582d3b3ee16efdf71f3f7f529d0a5ee4531",
+    "project_notes.py": "eb892f701ce5bd667615894d91832902cd1fdf3b931e9c8daceb5ac2aedfd54a",
+    "providers.py": "7536c6a8280f4030b73bc79f169d884558af06b21f9da95f0f6955ac648b7640",
+    "engine.py": "6f487c2bb2971fa7b895d1b3f1cdfb609324b90109d1d2b391eb26b91c9906f6",
+    "api.py": "56122ac5ac95757d0d7a8565b5d7e954ea97ae887e60ac3b1518a6b872bb5ce9",
+    "config.py": "b55348acda0323659aa772e896ef5e4a666f6c2b4966620eea31f68d6879ebea",
+    "memory.py": "79b40a1765c478cc9c1bee35f3cc3167cb1b557f411fbbd1d6236a8775501fb0",
+    "contracts.py": "990181963a3541acc46b58f8494610d90550870a7174df4ad33b15b1e60d898f",
+    "__init__.py": "9da6d58da4e5e087aa41ec8d297f2251809760bafb88fdd520ea95019d50df4a"
+  },
+  "remote_result_file": "/tmp/zeus-refactor-expanded-2492d20d8aac/candidate-result-d58d4932799c506a6206218281038ea9.json",
+  "trial_profile": "isolated_qwen_reasoning_600s",
+  "technical_limits": {
+    "model_calls": 8,
+    "check_executions": 6,
+    "task_seconds": 600
+  },
+  "transport_recovery": {
+    "initial_error": "SSH Python execution failed: client_loop: send disconnect: Broken pipe\r\n",
+    "restored_from_exact_capture": true,
+    "additional_model_calls": 0
+  }
+}

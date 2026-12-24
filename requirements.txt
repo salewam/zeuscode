@@ -1,0 +1,6 @@
+fastapi>=0.110.0
+pydantic>=2.5.0
+httpx>=0.25.0
+uvicorn>=0.25.0
+jsonschema>=4.20.0
+referencing>=0.30.0
